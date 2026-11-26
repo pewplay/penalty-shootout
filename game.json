@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Penalty Shootout",
+  "description": "Take penalties and dive to save them in a tense five-kick shootout with sudden death against the computer. Free football game in your browser.",
+  "about": "Penalty Shootout puts you on the spot at the end of a big football match under the stadium lights. Each side takes five penalties, alternating kicks, and if the score is still level it goes to sudden death until someone misses.\n\nWhen it is your turn to shoot, drag from the ball towards the goal: the direction sets the aim and the length of the drag sets the power. A harder shot is faster and harder to save, but it can also fly wide or over the bar. You can also simply tap a spot in the goal for a well-placed shot. When the computer shoots, you are the goalkeeper: watch the run-up and tap where you want to dive before the ball gets there.\n\nThree difficulty levels change how well the opposing keeper reads your shots and how precise the computer's penalties are.",
+  "howToPlay": "To shoot, drag from the ball towards the target or tap a point in the goal, and try to beat the keeper. To save, tap the part of the goal where you think the ball will go, before it arrives. Score more penalties than the computer after five kicks each; if it is a tie, keep going until one side misses.",
+  "controls": [
+    {
+      "input": "Drag from the ball",
+      "action": "Aim and set the power of your shot"
+    },
+    {
+      "input": "Tap / Click the goal",
+      "action": "Shoot there, or dive there when saving"
+    },
+    {
+      "input": "Arrow keys + Space",
+      "action": "Aim and shoot"
+    },
+    {
+      "input": "Arrow keys",
+      "action": "Dive left, right, up or down when saving"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Shots close to the posts and the crossbar are the hardest to save.",
+    "Do not always drag to full power: a very strong shot can easily miss the target.",
+    "As the keeper, commit early to one side; waiting too long is usually worse.",
+    "Vary your aim, especially on Hard where the keeper reads your shots better."
+  ],
+  "faq": [
+    {
+      "question": "Is Penalty Shootout free to play?",
+      "answer": "Yes. Penalty Shootout is free and runs in your browser, with no download or sign-up."
+    },
+    {
+      "question": "Can I play on a phone or tablet?",
+      "answer": "Yes. Drag or tap to shoot and tap to dive. The pitch fills the screen in both portrait and landscape, and landscape gives the widest view."
+    },
+    {
+      "question": "What happens if the score is tied after five kicks?",
+      "answer": "The shootout goes to sudden death: each side takes one more penalty until one scores and the other misses."
+    }
+  ],
+  "category": "Sports",
+  "tags": [
+    "football",
+    "soccer",
+    "penalty",
+    "sports",
+    "goalkeeper"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.png",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "added": "2026-11-26",
+  "draft": false
+}
