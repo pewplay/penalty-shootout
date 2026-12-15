@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Penalty Shootout",
-  "description": "Take penalties and dive to save them in a tense five-kick shootout with sudden death against the computer. Free football game in your browser.",
-  "about": "Penalty Shootout puts you on the spot at the end of a big football match under the stadium lights. Each side takes five penalties, alternating kicks, and if the score is still level it goes to sudden death until someone misses.\n\nWhen it is your turn to shoot, drag from the ball towards the goal: the direction sets the aim and the length of the drag sets the power. A harder shot is faster and harder to save, but it can also fly wide or over the bar. You can also simply tap a spot in the goal for a well-placed shot. When the computer shoots, you are the goalkeeper: watch the run-up and tap where you want to dive before the ball gets there.\n\nThree difficulty levels change how well the opposing keeper reads your shots and how precise the computer's penalties are.",
-  "howToPlay": "To shoot, drag from the ball towards the target or tap a point in the goal, and try to beat the keeper. To save, tap the part of the goal where you think the ball will go, before it arrives. Score more penalties than the computer after five kicks each; if it is a tie, keep going until one side misses.",
+  "description": "Five penalties each, then sudden death: shoot and dive against the computer, a friend on one device, or online. Free in your browser.",
+  "about": "Penalty Shootout puts you on the spot at the end of a big football match under the stadium lights. Each side takes five penalties, alternating kicks, and if the score is still level it goes to sudden death until someone misses.\n\nWhen it is your turn to shoot, drag from the ball towards the goal: the direction sets the aim and the length of the drag sets the power. A harder shot is faster and harder to save, but it can also fly wide or over the bar. You can also simply tap a spot in the goal for a well-placed shot. When the other side shoots, you are the goalkeeper: tap where you want to dive.\n\nPlay against the computer at three difficulty levels, against a friend on the same device (the shooter aims in secret, then passes the device to the keeper), or online with a code or a quick match. Online, shot and dive are chosen at the same time and stay secret until both players have locked their choice.",
+  "howToPlay": "To shoot, drag from the ball towards the target or tap a point in the goal, and try to beat the keeper. To save, tap the part of the goal where you think the ball will go. Score more penalties than your opponent after five kicks each; if it is a tie, keep going until one side misses.",
   "controls": [
     {
       "input": "Drag from the ball",
@@ -15,22 +15,23 @@
     },
     {
       "input": "Arrow keys + Space",
-      "action": "Aim and shoot"
-    },
-    {
-      "input": "Arrow keys",
-      "action": "Dive left, right, up or down when saving"
+      "action": "Move the aim or dive marker and lock the choice"
     },
     {
       "input": "Esc / P",
       "action": "Pause"
+    },
+    {
+      "input": "M",
+      "action": "Mute"
     }
   ],
   "tips": [
     "Shots close to the posts and the crossbar are the hardest to save.",
     "Do not always drag to full power: a very strong shot can easily miss the target.",
-    "As the keeper, commit early to one side; waiting too long is usually worse.",
-    "Vary your aim, especially on Hard where the keeper reads your shots better."
+    "As the keeper, commit to one side; a dive down the middle covers less than you think.",
+    "Vary your aim, especially on Hard where the keeper reads your shots better.",
+    "Online, your choice stays secret until both players have locked theirs, so bluff freely."
   ],
   "faq": [
     {
@@ -44,6 +45,14 @@
     {
       "question": "What happens if the score is tied after five kicks?",
       "answer": "The shootout goes to sudden death: each side takes one more penalty until one scores and the other misses."
+    },
+    {
+      "question": "Can I play against a friend?",
+      "answer": "Yes. Two players can share one device, taking turns to shoot in secret and dive, or play online with a room code or a quick match. Online choices are locked in secret and revealed only when both players have chosen."
+    },
+    {
+      "question": "How hard is the computer?",
+      "answer": "On Easy the keeper rarely reads your shot and the computer misses often. On Normal it is an even contest if you pick your corners well, and on Hard the keeper reads almost half of your shots, so vary your aim and power."
     }
   ],
   "category": "Sports",
@@ -52,10 +61,12 @@
     "soccer",
     "penalty",
     "sports",
-    "goalkeeper"
+    "goalkeeper",
+    "multiplayer",
+    "online"
   ],
   "author": "PewPlay",
-  "playMode": "SinglePlayer",
+  "playMode": "Both",
   "orientation": "any",
   "cover": "cover.png",
   "screenshots": [
