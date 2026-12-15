@@ -554,8 +554,55 @@
     else if (msg.k === 'reveal') peerRevealIn(msg);
     else if (msg.k === 'again') { againPeer = true; checkRematch(); }
   }
+  /* Firebase RTDB deletes null and empty arrays/objects and stores
+     arrays as numeric-keyed objects: the opening snapshot
+     kicks:[[],[]] arrives with no kicks field at all, and
+     kicks:[[true],[]] arrives as {0:[true]}. Normalise on receipt
+     (indices preserved: position is the kick) so relay works. */
+  function asArray(v) {
+    if (Array.isArray(v)) return v.slice();
+    if (v && typeof v === 'object') {
+      var out = [];
+      Object.keys(v).forEach(function (k) {
+        var i = parseInt(k, 10);
+        if (isFinite(i) && i >= 0) out[i] = v[k];
+      });
+      for (var j = 0; j < out.length; j++) if (!(j in out)) out[j] = false;
+      return out;
+    }
+    return [];
+  }
+  function normalizeSnapshot(snap) {
+    var kicks = asArray(snap.kicks);
+    var lk = snap.lastKick && typeof snap.lastKick === 'object' ? snap.lastKick : null;
+    return {
+      seq: isFinite(snap.seq) ? snap.seq : 0,
+      matchId: isFinite(snap.matchId) ? snap.matchId : 1,
+      kickNo: isFinite(snap.kickNo) ? snap.kickNo : 0,
+      first: snap.first === 1 ? 1 : 0,
+      cur: snap.cur === 1 ? 1 : 0,
+      kicks: [
+        asArray(kicks[0]).map(Boolean),
+        asArray(kicks[1]).map(Boolean)
+      ],
+      over: !!snap.over,
+      winner: isFinite(snap.winner) ? snap.winner : -1,
+      lastKick: lk ? {
+        kickNo: isFinite(lk.kickNo) ? lk.kickNo : 0,
+        shooter: lk.shooter === 1 ? 1 : 0,
+        tx: isFinite(lk.tx) ? lk.tx : 400, ty: isFinite(lk.ty) ? lk.ty : 230,
+        dur: isFinite(lk.dur) ? lk.dur : 0.6,
+        curve: isFinite(lk.curve) ? lk.curve : 0,
+        kx: isFinite(lk.kx) ? lk.kx : 400, ky: isFinite(lk.ky) ? lk.ky : 290,
+        goal: !!lk.goal,
+        result: typeof lk.result === 'string' ? lk.result : ''
+      } : null
+    };
+  }
   function applySnapshot(snap) {
-    if (!snap || snap.seq <= appliedSeq) return;
+    if (!snap) return;
+    snap = normalizeSnapshot(snap);
+    if (snap.seq <= appliedSeq) return;
     if (room && room.isHost) { appliedSeq = snap.seq; return; }
     if (G && (G.phase === 'flight' || G.phase === 'result') && snap.lastKick &&
         snap.lastKick.kickNo === replayedKick) { appliedSeq = snap.seq; return; }
