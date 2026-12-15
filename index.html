@@ -1,34 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2b1a">
   <title>Penalty Shootout</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #1d6b35; --accent: #ffd23f; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Penalty Shootout game area"></canvas>
+  <!-- Original PewPlay penalty mark: ball flying into the top corner. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-goal" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#123524"/>
+        <rect y="62" width="100" height="38" fill="#2b8a46"/>
+        <path d="M14 62V24h72v38" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+        <path d="M26 24v38M38 24v38M50 24v38M62 24v38M74 24v38M14 37h72M14 50h72" stroke="#ffffff" stroke-width="1.4" opacity=".45"/>
+        <circle cx="70" cy="38" r="11" fill="#ffffff"/>
+        <path d="M70 32l4.5 3.2-1.7 5.3h-5.6L65.5 35.2z" fill="#1a1a2e"/>
+        <path d="M30 84q22-26 32-38" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+        <circle cx="30" cy="84" r="6" fill="#ffffff"/>
+        <path d="M30 80.5l2.8 2-1 3.2h-3.6l-1-3.2z" fill="#1a1a2e"/>
+      </symbol>
+      <symbol id="pitch-art" viewBox="0 0 160 90">
+        <rect width="160" height="90" fill="#123524"/>
+        <rect y="56" width="160" height="34" fill="#2b8a46"/>
+        <path d="M0 68h160M0 80h160" stroke="#33994f" stroke-width="6"/>
+        <path d="M34 56V16h92v40" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M48 16v40M62 16v40M76 16v40M90 16v40M104 16v40M34 29h92M34 42h92" stroke="#ffffff" stroke-width="1.2" opacity=".45"/>
+        <circle cx="104" cy="30" r="9" fill="#ffffff"/>
+        <path d="M104 25l3.8 2.7-1.4 4.5h-4.8l-1.4-4.5z" fill="#1a1a2e"/>
+        <path d="M62 80q24-30 34-42" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 6"/>
+        <circle cx="62" cy="80" r="6" fill="#ffffff"/>
+        <path d="M62 76.5l2.8 2-1 3.2h-3.6l-1-3.2z" fill="#1a1a2e"/>
+        <ellipse cx="62" cy="88" rx="7" ry="2" fill="#ffffff" opacity=".8"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Football goal under stadium lights. Drag from the ball or tap the goal to shoot; tap where the keeper should dive to save. Five penalties each, then sudden death."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-goal"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Penalty Shootout</h1>
+            <p class="pp-start-lead">Five penalties each under the lights, then sudden death. Pick your corner, read the keeper, and dive the right way.</p>
+          </div>
+        </header>
+        <div id="continue-row" class="continue-row hidden">
+          <button id="btn-continue" class="pp-btn" type="button">Continue shootout</button>
+          <span id="continue-text" class="continue-text"></span>
+        </div>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><use href="#pitch-art"/><rect x="8" y="8" width="38" height="16" rx="8" fill="#161622"/><text x="27" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">Vs Computer</h2>
+            <p class="pp-mode-text">You shoot first. Three keeper levels.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn lvl" type="button" data-level="0">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="1">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="2">Hard</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Take penalties</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><use href="#pitch-art"/><circle cx="24" cy="76" r="9" fill="#161622"/><text x="24" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="122" y="67" width="18" height="18" rx="5" fill="#161622"/><text x="131" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">One device: aim in secret, pass it over, dive.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Take penalties</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><use href="#pitch-art"/><path d="M58 16a30 30 0 0 1 44 0M66 23a18 18 0 0 1 28 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. Choices stay secret until both are locked.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-goal"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Penalty Shootout</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script src="kit.js"></script>
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
