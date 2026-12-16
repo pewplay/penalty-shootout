@@ -8,7 +8,6 @@
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <!-- Original PewPlay penalty mark: ball flying into the top corner. -->
@@ -45,8 +44,33 @@
     <canvas id="game" role="img" aria-label="Football goal under stadium lights. Drag from the ball or tap the goal to shoot; tap where the keeper should dive to save. Five penalties each, then sudden death."></canvas>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
-    <div id="corner" class="hidden">
-      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Vs Computer</div>
+      <div class="mode-sub" id="hud-mode-sub">Normal · five each, then sudden death</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-side left">
+        <div class="sb-name" id="sb-name-l">● You</div>
+        <div class="sb-score" id="sb-score-l">0</div>
+        <div class="sb-kicks" id="sb-kicks-l"></div>
+      </div>
+      <div class="sb-mid"><span>5 EACH</span><span>SUDDEN DEATH</span><span class="sb-status" id="sb-status"></span></div>
+      <div class="sb-side right">
+        <div class="sb-name" id="sb-name-r">■ CPU</div>
+        <div class="sb-score" id="sb-score-r">0</div>
+        <div class="sb-kicks" id="sb-kicks-r"></div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
+    <p id="hint" class="hidden"></p>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
       <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
@@ -60,7 +84,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-goal"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Penalty Shootout</h1>
-            <p class="pp-start-lead">Five penalties each under the lights, then sudden death. Pick your corner, read the keeper, and dive the right way.</p>
+            <p class="pp-start-lead">Five penalties each under the lights, then sudden death. Drag from the ball or tap a corner to shoot, tap where to dive to save. The red button top-right is fullscreen; online, ping sits bottom-left.</p>
           </div>
         </header>
         <div id="continue-row" class="continue-row hidden">
@@ -86,9 +110,9 @@
             <button id="btn-duo" class="pp-btn primary" type="button">Take penalties</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><use href="#pitch-art"/><path d="M58 16a30 30 0 0 1 44 0M66 23a18 18 0 0 1 28 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><use href="#pitch-art"/><path d="M58 16a30 30 0 0 1 44 0M66 23a18 18 0 0 1 28 0" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or a quick match. Choices stay secret until both are locked.</p>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. Choices stay secret until both are locked; ping sits bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
@@ -116,6 +140,5 @@
   <script src="multiplayer/pewplay-mp.js"></script>
   <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
