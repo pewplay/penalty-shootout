@@ -3,7 +3,7 @@
   "title": "Penalty Shootout",
   "description": "Five penalties each, then sudden death: shoot and dive against the computer, a friend on one device, or online. Free in your browser.",
   "about": "Penalty Shootout puts you on the spot at the end of a big football match under the stadium lights. Each side takes five penalties, alternating kicks, and if the score is still level it goes to sudden death until someone misses.\n\nWhen it is your turn to shoot, drag from the ball towards the goal: the direction sets the aim and the length of the drag sets the power. A harder shot is faster and harder to save, but it can also fly wide or over the bar. You can also simply tap a spot in the goal for a well-placed shot. When the other side shoots, you are the goalkeeper: tap where you want to dive.\n\nPlay against the computer at three difficulty levels, against a friend on the same device (the shooter aims in secret, then passes the device to the keeper), or online with a code or a quick match. Online, shot and dive are chosen at the same time and stay secret until both players have locked their choice.",
-  "howToPlay": "To shoot, drag from the ball towards the target or tap a point in the goal, and try to beat the keeper. To save, tap the part of the goal where you think the ball will go. Score more penalties than your opponent after five kicks each; if it is a tie, keep going until one side misses.",
+  "howToPlay": "To shoot, drag from the ball towards the target or tap a point in the goal, and try to beat the keeper. To save, tap the part of the goal where you think the ball will go. The big scoreboard at the top shows the score and a dot for every kick taken. Score more penalties than your opponent after five kicks each; if it is a tie, keep going until one side misses. The red button top-right is fullscreen; online, your ping sits at the bottom left.",
   "controls": [
     {
       "input": "Drag from the ball",
@@ -19,11 +19,15 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc exits fullscreen first)"
     },
     {
       "input": "M",
       "action": "Mute"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Enter or exit fullscreen"
     }
   ],
   "tips": [
@@ -40,7 +44,7 @@
     },
     {
       "question": "Can I play on a phone or tablet?",
-      "answer": "Yes. Drag or tap to shoot and tap to dive. The pitch fills the screen in both portrait and landscape, and landscape gives the widest view."
+      "answer": "Yes. Drag or tap to shoot and tap to dive, with no extra buttons in the way. The stadium fills the screen in both portrait and landscape, landscape gives the widest view, and the red button at the top right switches to fullscreen where the browser allows it."
     },
     {
       "question": "What happens if the score is tied after five kicks?",

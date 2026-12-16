@@ -15,6 +15,11 @@
    error, save or goal) and broadcasts the outcome; both screens
    animate the same flight. Every relay payload carries k: tipo.
    Graphics and sounds are all drawn/synthesised in code.
+   Rifacimento profondo: zero barre, pannello modalità alto-sinistra,
+   tabellone grande alto-centro con pallini dei rigori, fullscreen
+   rosso alto-destra anche in menu, ping mini basso-sinistra solo
+   online (sonde ping/pong che i client vecchi ignorano), hint in
+   basso al centro. Niente pillole/chip, niente viola.
    ================================================================ */
 (function () {
   'use strict';
@@ -23,7 +28,12 @@
   var ctx = canvas.getContext('2d');
   var startEl = document.getElementById('start');
   var overlayEl = document.getElementById('overlay');
-  var cornerEl = document.getElementById('corner');
+  var hudModeEl = document.getElementById('hud-mode');
+  var scoreEl = document.getElementById('scoreboard');
+  var pingEl = document.getElementById('ping');
+  var pingMs = document.getElementById('ping-ms');
+  var hintEl = document.getElementById('hint');
+  var btnPause = document.getElementById('btn-pause');
   var recordEl = document.getElementById('record');
   var srEl = document.getElementById('sr-status');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -544,12 +554,14 @@
   }
   function hostReceive(msg) {
     if (!room || !room.isHost || !G) return;
+    if (pingReceive(msg)) return;
     if (msg.k === 'commit') peerCommitIn(msg);
     else if (msg.k === 'reveal') peerRevealIn(msg);
     else if (msg.k === 'again') { againPeer = true; checkRematch(); }
   }
   function guestReceive(msg) {
     if (!room || room.isHost || !G) return;
+    if (pingReceive(msg)) return;
     if (msg.k === 'commit') peerCommitIn(msg);
     else if (msg.k === 'reveal') peerRevealIn(msg);
     else if (msg.k === 'again') { againPeer = true; checkRematch(); }
@@ -665,8 +677,8 @@
     stateSeq = 0; appliedSeq = 0; replayedKick = -1; pendingSnap = null;
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     store('played', (store('played') || 0) + 1);
+    pingRtt = null;
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
     hidePanel();
     newMatch(0);
     G.matchId = 1;
@@ -692,13 +704,95 @@
     });
     r.on('player-left', function () { leftAlone('Your rival left the game.'); });
     r.on('closed', function (ev) { if (ev && ev.reason !== 'left') leftAlone('The game was closed.'); });
+    pingProbe();
   }
   function leftAlone(text) {
     if (!playing || kind !== 'online') return;
     showPanel('Online', text, text, 'Main menu', openMenu, 'Main menu', openMenu, 'left');
   }
   function leaveOnline() {
+    pingRtt = null; updatePing();
     if (room) { var r = room; room = null; try { r.leave(); } catch (e) {} }
+  }
+
+  /* ---------- HUD (DOM) + mini ping ---------- */
+  var pingRtt = null;
+  function updatePing() {
+    var show = playing && kind === 'online' && pingRtt != null;
+    pingEl.classList.toggle('hidden', !show);
+    if (show) {
+      var ms = Math.round(pingRtt);
+      pingMs.textContent = ms + ' ms';
+      pingEl.className = ms <= 150 ? '' : ms <= 400 ? 'warn' : 'bad';
+    }
+  }
+  function pingProbe() { if (room) sendPeer({ k: 'ping', t: performance.now() }); }
+  function pingReceive(msg) {
+    if (msg.k === 'ping') { sendPeer({ k: 'pong', t: msg.t }); return true; }
+    if (msg.k === 'pong') {
+      if (msg.t) {
+        var r = performance.now() - msg.t;
+        pingRtt = pingRtt == null ? r : pingRtt + (r - pingRtt) * 0.4;
+        updatePing();
+      }
+      return true;
+    }
+    return false;
+  }
+  function hintText() {
+    if (!playing || !G) return '';
+    if (G.phase === 'aim') return kind === 'cpu'
+      ? 'Drag from the ball or tap the goal to shoot'
+      : 'Aim in secret: drag from the ball or tap the goal to lock the shot';
+    if (G.phase === 'dive') return kind === 'online'
+      ? 'Tap where to dive — choices stay secret until both are locked'
+      : 'Tap where to dive — the shot is already locked in secret';
+    if (G.phase === 'runup') return 'Tap where to dive!';
+    if (G.phase === 'waitpeer') return myChoice
+      ? 'Locked in secret — waiting for your rival…'
+      : 'Waiting for your rival…';
+    return '';
+  }
+  var hudCache = '';
+  function syncHud() {
+    var inGame = playing && !!G;
+    hudModeEl.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    btnPause.classList.toggle('hidden', !inGame);
+    var hint = hintText();
+    hintEl.classList.toggle('hidden', !hint);
+    if (hint && hintEl.textContent !== hint) hintEl.textContent = hint;
+    updatePing();
+    if (!inGame) { hudCache = ''; return; }
+    var modeName = kind === 'cpu' ? 'Vs Computer' : kind === 'duo' ? '2 players' : 'Online';
+    var modeSub = kind === 'cpu' ? LEVELS[level] + ' · five each'
+      : kind === 'duo' ? 'One device · five each'
+      : 'Five each · sudden death';
+    var status = G.over ? 'Shootout over'
+      : kickLabel() + ' · ' + slotName(G.cur) + ' shoots';
+    var key = [modeName, modeSub, status, hudName(0), hudName(1),
+      G.kicks[0].join(','), G.kicks[1].join(',')].join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    document.getElementById('hud-mode-name').textContent = modeName;
+    document.getElementById('hud-mode-sub').textContent = modeSub;
+    document.getElementById('sb-name-l').textContent = TEAM[0].mark + ' ' + hudName(0);
+    document.getElementById('sb-name-r').textContent = TEAM[1].mark + ' ' + hudName(1);
+    document.getElementById('sb-score-l').textContent = scoreOf(G.kicks[0]);
+    document.getElementById('sb-score-r').textContent = scoreOf(G.kicks[1]);
+    document.getElementById('sb-status').textContent = status;
+    [0, 1].forEach(function (slot) {
+      var box = document.getElementById(slot === 0 ? 'sb-kicks-l' : 'sb-kicks-r');
+      var n = Math.max(5, G.kicks[0].length, G.kicks[1].length);
+      var html = '';
+      for (var i = 0; i < n; i++) {
+        if (i < G.kicks[slot].length) {
+          html += '<i class="' + (G.kicks[slot][i] ? 'goal' : 'miss') + '">' +
+            (G.kicks[slot][i] ? '✓' : '✕') + '</i>';
+        } else html += '<i></i>';
+      }
+      box.innerHTML = html;
+    });
   }
 
   /* ---------- panel / menu ---------- */
@@ -753,7 +847,6 @@
     leaveOnline();
     playing = false; paused = false;
     hidePanel();
-    cornerEl.classList.add('hidden');
     startEl.classList.remove('hidden');
     updateRecord();
   }
@@ -761,7 +854,6 @@
     kind = k; mySlot = 0;
     playing = true; paused = false;
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
     hidePanel();
     if (resume) {
       level = clamp(resume.level, 0, 2);
@@ -791,10 +883,14 @@
   window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
   function layout() {
     var W = view.w, H = view.h;
-    /* the goal (460 wide) always fits; the rest may leave the sides */
-    var s = Math.min(W / 560, H / 600);
-    v = { s: s, x: W / 2 - 400 * s, y: H / 2 - 300 * s };
-    if (H > W) v.y = Math.max(104, H * 0.14);
+    /* room for the DOM HUD: mode/scoreboard rows on top, hint below;
+       the goal (460 wide) always fits, the rest may leave the sides */
+    var portrait = W <= 640, landscape = H <= 520 && W > 640;
+    var top = portrait ? 178 : landscape ? 84 : 122;
+    var bottom = landscape ? 44 : 58;
+    var s = Math.min(W / (portrait ? 505 : 560), (H - top - bottom) / 600);
+    v = { s: s, x: W / 2 - 400 * s,
+          y: portrait ? top + 6 : top + Math.max(0, (H - top - bottom - 600 * s) / 2) };
   }
   function S(x, y) { return { x: v.x + x * v.s, y: v.y + y * v.s }; }
   function text(t, x, y, size, col, align, weight) {
@@ -834,6 +930,27 @@
       ctx.fillRect(cx, cy, 4, 4);
     }
     ctx.globalAlpha = 1;
+    /* stand tiers + gold trim above the pitch */
+    ctx.strokeStyle = dark ? 'rgba(255,210,63,.5)' : 'rgba(255,255,255,.65)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-20, horizon - 2); ctx.lineTo(W + 20, horizon - 2); ctx.stroke();
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,.14)' : 'rgba(20,60,90,.18)';
+    ctx.lineWidth = 2;
+    [0.42, 0.68].forEach(function (f) {
+      ctx.beginPath(); ctx.moveTo(-20, horizon * f); ctx.lineTo(W + 20, horizon * f); ctx.stroke();
+    });
+    /* floodlight pylons */
+    [0.12, 0.88].forEach(function (fx) {
+      var px = W * fx, py = Math.max(26, horizon * 0.2);
+      ctx.strokeStyle = dark ? '#9fb4cc' : '#5d7d99'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px, horizon); ctx.lineTo(px, py + 12); ctx.stroke();
+      ctx.fillStyle = dark ? '#16283f' : '#33506b';
+      rr(px - 26, py - 14, 52, 26, 5); ctx.fill();
+      ctx.fillStyle = dark ? '#fff3c4' : '#eaf6ff';
+      for (var r2 = 0; r2 < 2; r2++) for (var c2 = 0; c2 < 4; c2++) {
+        ctx.beginPath(); ctx.arc(px - 18 + c2 * 12, py - 6 + r2 * 12, 3.6, 0, 7); ctx.fill();
+      }
+    });
     if (dark) {
       [0.15, 0.85].forEach(function (lx) {
         var g = ctx.createRadialGradient(W * lx, horizon * 0.15, 2, W * lx, horizon * 0.15, horizon * 0.7);
@@ -859,6 +976,10 @@
     ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
     ctx.moveTo(a.x, a.y); ctx.lineTo(d.x, d.y);
     ctx.stroke();
+    /* penalty arc in front of the box */
+    ctx.beginPath();
+    ctx.ellipse(S(BALL0.x, 0).x, S(0, 470).y, 150 * v.s, 42 * v.s, 0, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
     var sp = S(BALL0.x, BALL0.y);
     ctx.fillStyle = 'rgba(255,255,255,.85)';
     ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 22 * v.s, 8 * v.s, 4 * v.s, 0, 0, 7); ctx.fill();
@@ -876,6 +997,23 @@
       var p2 = S(GX0, y), q2 = S(GX1, y);
       ctx.beginPath(); ctx.moveTo(p2.x, p2.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
     }
+    /* goal depth: side netting back from the posts */
+    var depth = 34 * v.s;
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.7)';
+    ctx.lineWidth = 2;
+    [[g0.x, 1], [g1.x, -1]].forEach(function (side) {
+      var x0 = side[0], dir = side[1];
+      ctx.beginPath();
+      ctx.moveTo(x0, g0.y); ctx.lineTo(x0 + dir * depth, g0.y + depth * 0.55);
+      ctx.lineTo(x0 + dir * depth, g1.y); ctx.lineTo(x0, g1.y);
+      ctx.stroke();
+      for (var t2 = 1; t2 < 4; t2++) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + dir * depth * t2 / 4, g0.y + depth * 0.55 * t2 / 4);
+        ctx.lineTo(x0 + dir * depth * t2 / 4, g1.y);
+        ctx.stroke();
+      }
+    });
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9 * v.s; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(g0.x, g1.y); ctx.lineTo(g0.x, g0.y); ctx.lineTo(g1.x, g0.y); ctx.lineTo(g1.x, g1.y);
@@ -898,9 +1036,9 @@
         ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(ap.x, ap.y); ctx.stroke();
         ctx.setLineDash([]);
         var pw = dragPower();
-        rr(sp.x - 50, sp.y + 40 * v.s, 100, 10, 5);
+        rr(sp.x - 50, sp.y + 40 * v.s, 100, 10, 3);
         ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
-        rr(sp.x - 50, sp.y + 40 * v.s, 100 * pw, 10, 5);
+        rr(sp.x - 50, sp.y + 40 * v.s, 100 * pw, 10, 3);
         ctx.fillStyle = pw > 0.8 ? '#ff6b6b' : '#ffd23f'; ctx.fill();
       }
     }
@@ -923,7 +1061,7 @@
     });
     ctx.globalAlpha = 1;
     if (G.bannerT > 0 && playing) {
-      text(G.banner, W / 2, S(0, 92).y, Math.max(16, 24 * v.s), G.bannerCol, 'center', 900);
+      text(G.banner, W / 2, S(0, 104).y, Math.max(16, 24 * v.s), G.bannerCol, 'center', 900);
     }
     if (G.phase === 'result') {
       var k = reduced ? 1 : clamp((1.6 - G.resultT) * 4, 0, 1);
@@ -936,19 +1074,6 @@
         : (mine === true ? '#ff6b6b' : '#7dffb0');
       text(G.result, 0, 0, Math.max(34, 62 * v.s), col, 'center', 900);
       ctx.restore();
-    }
-    if (playing) {
-      drawScore(W);
-      var hint = '';
-      if (G.phase === 'aim') hint = kind === 'cpu'
-        ? 'Drag from the ball or tap the goal to shoot'
-        : 'Aim in secret: drag from the ball or tap the goal to lock the shot';
-      else if (G.phase === 'dive') hint = 'Tap where to dive — the shot is already locked in secret';
-      else if (G.phase === 'runup') hint = 'Tap where to dive!';
-      else if (G.phase === 'waitpeer') hint = myChoice
-        ? 'Locked in secret — waiting for your rival…'
-        : 'Waiting for your rival…';
-      if (hint) text(hint, W / 2, H - 16, 13, 'rgba(255,255,255,.92)', 'center', 700);
     }
   }
   function drawKeeper() {
@@ -1044,40 +1169,6 @@
     if (kind === 'duo') return slot === 0 ? 'P1' : 'P2';
     return slot === mySlot ? 'YOU' : 'RIVAL';
   }
-  function drawScore(W) {
-    var n = Math.max(5, G.kicks[0].length, G.kicks[1].length);
-    var pillW = 118 + n * 19;
-    rr(8, 6, pillW, 62, 12);
-    ctx.fillStyle = 'rgba(8,24,16,.58)'; ctx.fill();
-    [0, 1].forEach(function (slot) {
-      var y = 24 + slot * 26;
-      text(TEAM[slot].mark + ' ' + hudName(slot), 16, y, 14, TEAM[slot].col, 'left', 900);
-      text(String(scoreOf(G.kicks[slot])), 92, y, 16, '#ffffff', 'left', 900);
-      for (var i = 0; i < n; i++) {
-        var x = 120 + i * 19;
-        if (i < G.kicks[slot].length) {
-          ctx.fillStyle = G.kicks[slot][i] ? '#5ac46e' : '#e63946';
-          ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill();
-          text(G.kicks[slot][i] ? '✓' : '✕', x, y + 0.5, 10, '#ffffff', 'center', 900);
-        } else {
-          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.stroke();
-        }
-      }
-    });
-    var label = G.over ? 'Shootout over'
-      : kickLabel() + ' · ' + slotName(G.cur) + ' shoots';
-    if (W >= 760) {
-      rr(W / 2 - 150, 6, 300, 36, 12);
-      ctx.fillStyle = 'rgba(8,24,16,.58)'; ctx.fill();
-      text(label, W / 2, 24, 16, '#ffffff', 'center', 900);
-    } else {
-      rr(8, 72, 252, 32, 10);
-      ctx.fillStyle = 'rgba(8,24,16,.58)'; ctx.fill();
-      text(label, 16, 88, 14, '#ffffff', 'left', 900);
-    }
-  }
-
   /* ---------- input ---------- */
   function toScene(px, py) { return { x: (px - v.x) / v.s, y: (py - v.y) / v.s }; }
   function dragPower() {
@@ -1134,6 +1225,7 @@
   canvas.addEventListener('pointercancel', function (e) { pointerEnd(e, true); });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
     if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
       if (panelOpen && panelKind === 'pause') { paused = false; hidePanel(); e.preventDefault(); return; }
       if (playing && !panelOpen) { pauseGame(); e.preventDefault(); }
@@ -1227,7 +1319,7 @@
     if (playing && (!paused || kind === 'online') && (!panelOpen || kind === 'online')) update(dt);
     if (kind === 'online' && room && playing) {
       beatTimer -= dt;
-      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
+      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} pingProbe(); }
       var silent = (now - lastPeerSeen) / 1000;
       if (silent > 30 && G && !G.over) { leftAlone('Your rival lost the connection or closed the game.'); lastPeerSeen = now; }
       else if (silent > 9 && !panelOpen && G && !G.over && !waitingShown) {
@@ -1238,6 +1330,7 @@
       if (hiddenSince && now - hiddenSince > 15000) openMenu();
     }
     draw();
+    syncHud();
   }
 
   /* ---------- wiring ---------- */
@@ -1283,6 +1376,33 @@
   });
   syncSound(); updateRecord();
 
+  /* fullscreen: red button inside the game, also in the menu.
+     iPhone Safari has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = document.getElementById('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       hiddenSince = performance.now();
@@ -1297,7 +1417,6 @@
   function arrange(n) {
     playing = true; paused = false;
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
     hidePanel();
     layout();
     if (n === 1) {
