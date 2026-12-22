@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Penalty Shootout",
-  "description": "Five penalties each, then sudden death: shoot and dive against the computer, a friend on one device, or online. Free in your browser.",
+  "seoTitle": "Penalty Shootout: Free Soccer Game, 2 Player",
+  "description": "Penalty Shootout is a free online football game: shoot and dive against the computer, a friend on one device or a rival online.",
   "about": "Penalty Shootout puts you on the spot at the end of a big football match under the stadium lights. Each side takes five penalties, alternating kicks, and if the score is still level it goes to sudden death until someone misses.\n\nWhen it is your turn to shoot, drag from the ball towards the goal: the direction sets the aim and the length of the drag sets the power. A harder shot is faster and harder to save, but it can also fly wide or over the bar. You can also simply tap a spot in the goal for a well-placed shot. When the other side shoots, you are the goalkeeper: tap where you want to dive.\n\nPlay against the computer at three difficulty levels, against a friend on the same device (the shooter aims in secret, then passes the device to the keeper), or online with a code or a quick match. Online, shot and dive are chosen at the same time and stay secret until both players have locked their choice.",
-  "howToPlay": "To shoot, drag from the ball towards the target or tap a point in the goal, and try to beat the keeper. To save, tap the part of the goal where you think the ball will go. The big scoreboard at the top shows the score and a dot for every kick taken. Score more penalties than your opponent after five kicks each; if it is a tie, keep going until one side misses. The red button top-right is fullscreen; online, your ping sits at the bottom left.",
+  "howToPlay": "The goal of Penalty Shootout is to score more penalties than your opponent. To shoot, drag from the ball toward the goal, where direction sets the aim and length sets the power, or tap a spot in the goal. A hard shot is tougher to save but can miss. When defending, tap the part of the goal where you want to dive.\n\nEach side takes five kicks in turn. If the score is level after that, sudden death continues until one scores and the other misses. Play against the computer at three difficulty levels, against a friend on the same device, where the shooter aims in secret, or online with a code or quick match, where both choices stay hidden until locked.",
   "controls": [
     {
       "input": "Drag from the ball",
@@ -39,12 +40,20 @@
   ],
   "faq": [
     {
+      "question": "How do you score in Penalty Shootout?",
+      "answer": "Aim close to the posts or crossbar, where shots are hardest to save, and control your power so the ball stays on target. Change your aim often so the keeper cannot read you."
+    },
+    {
+      "question": "Can you play Penalty Shootout as the goalkeeper?",
+      "answer": "Yes. Whenever the other side shoots, you are in goal. Tap where you expect the ball to go to dive there and try to stop it."
+    },
+    {
       "question": "Is Penalty Shootout free to play?",
       "answer": "Yes. Penalty Shootout is free and runs in your browser, with no download or sign-up."
     },
     {
       "question": "Can I play on a phone or tablet?",
-      "answer": "Yes. Drag or tap to shoot and tap to dive, with no extra buttons in the way. The stadium fills the screen in both portrait and landscape, landscape gives the widest view, and the red button at the top right switches to fullscreen where the browser allows it."
+      "answer": "Yes. Drag or tap to shoot and tap to dive, with no extra buttons in the way. The stadium fills the screen in both portrait and landscape, and landscape gives the widest view."
     },
     {
       "question": "What happens if the score is tied after five kicks?",
